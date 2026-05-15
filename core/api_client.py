@@ -12,16 +12,31 @@ class AIClient:
 
     def __init__(self, protocol_name: str = "OpenAI"):
         self.protocol = ProtocolFactory.get_protocol(protocol_name)
+        self.protocol_name = protocol_name
 
     def call_api(self, url: str, api_key: str, model_id: str,
                  message: str) -> str:
         if not all([url, api_key, model_id, message]):
             raise ValidationError("所有参数都不能为空")
 
+        # 处理 URL，对于 OpenAI 协议自动添加 /chat/completions
+        full_url = url
+        if self.protocol_name == "OpenAI":
+            if not url.endswith("/chat/completions"):
+                # 如果 URL 以 /v1 或 /v1/ 结尾，添加 /chat/completions
+                if url.endswith("/v1"):
+                    full_url = url + "/chat/completions"
+                elif url.endswith("/v1/"):
+                    full_url = url + "chat/completions"
+                elif not url.endswith("/"):
+                    full_url = url + "/chat/completions"
+                else:
+                    full_url = url + "chat/completions"
+
         headers = self.protocol.get_headers(api_key)
         payload = self.protocol.get_payload(model_id, message)
 
-        response = requests.post(url, headers=headers, json=payload)
+        response = requests.post(full_url, headers=headers, json=payload)
         response.raise_for_status()
 
         return self.protocol.parse_response(response)

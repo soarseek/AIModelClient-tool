@@ -9,6 +9,10 @@
 - 简洁的对话界面
 - 跨平台支持（Windows、macOS、Linux）
 
+## 界面预览
+
+![应用界面](docs/images/home.png)
+
 ## 技术栈
 
 - Python 3.8+
