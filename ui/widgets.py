@@ -1,5 +1,6 @@
 """UI widgets for AI Model Client."""
 
+import markdown
 from PyQt6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLineEdit, QPushButton,
     QComboBox, QTextEdit, QLabel, QFrame
@@ -40,6 +41,7 @@ class SettingsPanel(QWidget):
         self.url_label = QLabel("模型 URL:")
         self.url_input = QLineEdit()
         self.url_input.setPlaceholderText("https://api.openai.com/v1/chat/completions")
+        self.url_input.setText("https://api-inference.modelscope.cn/v1")
         self.url_input.textChanged.connect(self._on_settings_changed)
         left_column.addWidget(self.url_label)
         left_column.addWidget(self.url_input)
@@ -55,6 +57,7 @@ class SettingsPanel(QWidget):
         self.model_id_label = QLabel("模型 ID:")
         self.model_id_input = QLineEdit()
         self.model_id_input.setPlaceholderText("gpt-3.5-turbo")
+        self.model_id_input.setText("Qwen/Qwen3-VL-8B-Instruct")
         self.model_id_input.textChanged.connect(self._on_settings_changed)
         right_column.addWidget(self.model_id_label)
         right_column.addWidget(self.model_id_input)
@@ -123,7 +126,9 @@ class ConversationArea(QWidget):
         self.text_area.append("")
 
     def add_ai_message(self, content: str):
-        self.text_area.append(f"<b>AI:</b> {content}")
+        html_content = markdown.markdown(content, extensions=['fenced_code', 'tables'])
+        self.text_area.append(f"<b>AI:</b>")
+        self.text_area.append(html_content)
         self.text_area.append("")
 
     def add_error_message(self, error: str):
